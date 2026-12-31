@@ -1,0 +1,96 @@
+# ============================================================
+#  FILM PROJECTS  -  edit this file, save, push. That's it.
+# ============================================================
+#  Start each project with a line:   === Project Title
+#  Projects show up on the site in the same order as here.
+#  Lines starting with # are notes and never show on the site.
+#
+#  Fields (all optional, leave out what you don't need):
+#    type:      Short Film
+#    date:      October 2025
+#    studio:    East Oracle Films Production
+#    image:     AON.png            <- a file in content/images/
+#    badge:     AWARD WINNER       <- small sticker on the tape
+#    watch:     https://youtu.be/... <- plays inside the site
+#    link:      Button text | https://...   (repeat for more buttons)
+#    logline:   One line.
+#    award:     One line.
+#    synopsis:  Text. Can run over many lines / paragraphs.
+#    roles:     one per line, starting with "- "
+#    hidden:    yes                <- keep it here but off the site
+# ============================================================
+
+=== Miscommunication
+type: Short Documentary
+date: Nov 2025
+studio: BoredFilms
+image: MIS.png
+watch: https://www.youtube.com/watch?v=uPgEAPg4G1k&t=8s
+logline: What is Miscommunication?
+synopsis: What is miscommunication and how does one tackle it.
+roles:
+- Creator
+
+=== The Art of Noticing
+type: Short Film
+date: October 2025
+studio: East Oracle Films Production
+image: AON.png
+badge: FUNDED BY PICTURENL
+watch: https://www.youtube.com/watch?v=hXsIqoDzNZc
+link: Director's Commentary | https://youtu.be/5E-yKd5QJtU
+logline: A story about almosts, dreams, and the ache of quiet love. One location. One fantasy. One heartbreak.
+synopsis:
+In the quiet corners of a university library, a boy finally speaks to the girl he has long admired from afar. Their conversation is delicate, beautiful, and everything he ever dreamed of — because it is a dream. He wakes up, and she's still across the room. Within reach, but never his.
+roles:
+- Co-writer
+- Exec Producer & Producer
+- One of the Directors
+- Editor
+- Audio Supervisor & Sound Foley
+
+=== Everything Is Nothing
+type: Short Film
+date: May 2025
+studio: East Oracle Films Production
+image: EIN.png
+badge: AWARD WINNER
+watch: https://www.youtube.com/watch?v=tsBXxf76p1s
+award: Won Best Director Award at Occupy All Spaces / Open Film Fest 72-Hour Film Challenge
+synopsis:
+Submitted to the Occupy All Spaces / Open Film Fest 72-Hour Film Challenge. A fast-paced production that showcased creative problem-solving and directorial vision under extreme time constraints.
+roles:
+- Producer
+- Cinematographer
+- Editor
+
+=== The Fitting Of Black Hair In Spaces
+type: Documentary
+date: December 2024 - April 2025
+studio: BoredFilms Production
+image: FBH.png
+watch: https://www.youtube.com/watch?v=53BJBuHwd14
+synopsis:
+A documentary exploring identity and representation through personal stories about Black hair in various social spaces. Created and produced from pre-production to post-production.
+roles:
+- Creator and Producer
+
+=== Sincerely Yours
+type: Short Film
+date: March 2024
+studio: East Oracle Films Production
+image: SY.png
+watch: https://www.youtube.com/watch?v=cRvwtTIURFs
+roles:
+- Produced the short film including locations, equipment, and casting
+- Videographer and cinematographer
+- Edited the short film
+
+=== The Perfect Party
+hidden: yes
+type: Short Film
+date: In Pre-Production
+image: TPP.png
+logline: John hosts the perfect Christmas party but no one shows up.
+roles:
+- Writer, Producer and Director

@@ -1,0 +1,75 @@
+# ============================================================
+#  EVERYTHING ELSE - your name, bio, contact, skills, credits.
+#  Each === section is one block of the site. Keep the section
+#  names as they are; change whatever is under them.
+# ============================================================
+
+=== Profile
+name: Prosper Manyele
+tagline: Filmmaker, Producer & Content Creator
+email: manyeleprosper@gmail.com
+phone: +1 (709) 689-1474
+location: St. John's, NL, Canada
+link: LinkedIn | https://www.linkedin.com/in/prosper-manyele-05ba4326b/
+link: GitHub | https://github.com/Mank1941
+
+=== About
+text:
+I'm a filmmaker, producer and content creator based in St. John's, Newfoundland, passionate about crafting stories that explore identity, connection and the human experience.
+
+From documentaries to narrative shorts, my work focuses on capturing authentic moments and telling stories that resonate. I bring projects to life through directing, producing, camera work, and editing, handling every stage from pre-production to post.
+
+Whether it's being in a group that won Best Director at a 72-hour film challenge or producing funded projects through PictureNL, I'm driven by the art of visual storytelling.
+
+=== Recent Work
+# One per line:  - status | what it was
+items:
+- In Post-Production | Eliana (OAS Film Camp) — 1st Assistant Camera
+- Nov 2025 | TO HAVE AND TO HOLD — 1st AD (Centra Cultural Collective Inc.)
+- Nov 2025 | Occupy All Spaces Documentary Camp — Creatives
+- May 2025 | Everything Is Nothing — Co-Writer / Producer / Cinematographer
+
+=== Film Skills
+items:
+- Film Directing
+- Cinematography
+- Video Editing
+- Screenwriting
+- Film Producing
+- Audio Technician
+- Graphic Design
+
+=== Film Tools
+items:
+- Adobe Premiere Pro
+- Adobe After Effects
+- Adobe Photoshop
+- Adobe Illustrator
+- DaVinci Resolve
+- Blender
+- Celtx
+
+=== Programming About
+text:
+I am passionate about programming, design, and creating solutions that blend both art and technology. I have always enjoyed solving puzzles and turning board games and systems into logic-based challenges.
+
+What I enjoy most about solving logic puzzles is the process of reverse-engineering them. I often apply this approach when coding, as it helps me deeply understand how the code works and identify what's missing to make it function correctly.
+
+=== Programming Skills
+items:
+- Python
+- JavaScript
+- Java
+- SQL
+- R Studio
+- C#
+- C++
+- SFML
+- Unreal Engine
+- Godot Engine
+- GameMaker Engine
+
+=== Education
+items:
+- Jan 2020 - Oct 2025 | Bachelor of Computer Science, Memorial University of Newfoundland
+- 2019 | High School Diploma, Academic International Secondary School, Tanzania

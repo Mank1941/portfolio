@@ -1,0 +1,33 @@
+# ============================================================
+#  PROGRAMMING PROJECTS - works exactly like film.txt
+#  (see the top of film.txt for the full list of fields)
+# ============================================================
+
+=== Real-Time-ASCII
+type: Webcam Tool
+watch: https://youtu.be/GhKYabLHRuY
+link: GitHub | https://github.com/Mank1941/Real-Time-ASCII
+synopsis:
+Real-Time-ASCII captures live webcam video and instantly transforms it into real-time ASCII art. Switch between normal and ASCII views, adjust brightness and sharpness, and save frames — all through an easy-to-use interface.
+
+=== Minesweeper Clone
+type: Game
+image: minesweeper.png
+link: GitHub | https://github.com/Mank1941/Minesweeper
+synopsis:
+A GameMaker Engine Project clone game of Minesweeper with focus on Android Support. Build and Executable are in the repository.
+
+=== Magic Bean Puzzle
+type: Browser Game
+image: beanpuzzle.png
+link: Play it | beanpuzzle/bean.html
+link: GitHub | https://github.com/Mank1941/MagicBeanPuzzle
+synopsis:
+Magic Bean Puzzle is a retro-inspired browser game that challenges your logic and spatial reasoning using a charming bean-sorting mechanic. Inspired by a real-world mechanical puzzle board seen online, your goal is to rotate and shift color-coded beans between rotating slots and a fixed messenger row to fully sort them into their correct sides.
+
+=== Definitely Not Castlevania
+type: Group Project
+watch: https://youtu.be/tO0x9vpGOMI
+link: GitHub | https://github.com/nds132002/COMP4300-FinalProject
+synopsis:
+This is the Group Project I took part in for my Video Game Design course in University.

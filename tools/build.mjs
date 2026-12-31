@@ -1,0 +1,98 @@
+// Scans photolab/ and content/images/, writes web-sized copies + generated/images.json,
+// and checks the txt files for mistakes. Runs by itself on GitHub after each push
+// (.github/workflows/build.yml). By hand: npm install && npm run build
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+import { parseEntries, parseInstagram } from '../js/parse.js';
+
+const ROOT = process.env.SITE_ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'generated');
+const IMAGE = /\.(jpe?g|png|webp|gif|avif)$/i;
+const SIZES = { s: 800, l: 2000 };
+const natural = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare;
+
+let warnings = 0;
+function warn(file, message, line) {
+  warnings++;
+  console.log(process.env.GITHUB_ACTIONS
+    ? `::warning file=${file}${line ? `,line=${line}` : ''}::${message}`
+    : `  ! ${file}${line ? `:${line}` : ''}  ${message}`);
+}
+
+const used = new Set();
+/** Web copies are named after the file's contents, so unchanged images are never redone. */
+async function convert(rel) {
+  try {
+    const data = await readFile(path.join(ROOT, rel));
+    const id = createHash('sha1').update(data).digest('hex').slice(0, 14);
+    const entry = { src: rel };
+    for (const [size, px] of Object.entries(SIZES)) {
+      const name = `${id}-${size}.webp`;
+      const file = path.join(OUT, name);
+      if (!existsSync(file)) {
+        await sharp(data).rotate().resize(px, px, { fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 80 }).toFile(file);
+      }
+      used.add(name);
+      entry[size] = `generated/${name}`;
+    }
+    const { width, height } = await sharp(path.join(OUT, `${id}-s.webp`)).metadata();
+    return { ...entry, w: width, h: height };
+  } catch (e) {
+    warn(rel, `Could not read this image, skipped (${e.message.split('\n')[0]})`);
+    return null;
+  }
+}
+
+async function images(relDir) {
+  const names = (await readdir(path.join(ROOT, relDir))).filter((n) => !n.startsWith('.')).sort(natural);
+  const done = [];
+  for (const n of names) {
+    if (IMAGE.test(n)) {
+      const r = await convert(`${relDir}/${n}`);
+      if (r) done.push(r);
+    } else if (/\.(hei[cf]|tiff?|dng|cr[23]|nef|arw|raf)$/i.test(n)) {
+      warn(`${relDir}/${n}`, 'Browsers cannot show this format. Export it as JPG');
+    }
+  }
+  return done;
+}
+
+const pretty = (n) => n.replace(/^\d+[\s._-]+(?=\S)/, '').replace(/_/g, ' ');
+
+async function albums(relDir, trail = []) {
+  const found = [];
+  const photos = await images(relDir);
+  if (photos.length) found.push({ name: trail.map(pretty).join(' / ') || 'Loose Prints', photos });
+  const dirs = (await readdir(path.join(ROOT, relDir), { withFileTypes: true }))
+    .filter((d) => d.isDirectory() && !d.name.startsWith('.')).map((d) => d.name).sort(natural);
+  for (const d of dirs) found.push(...await albums(`${relDir}/${d}`, [...trail, d]));
+  return found;
+}
+
+await mkdir(OUT, { recursive: true });
+const posters = Object.fromEntries((await images('content/images')).map((i) => [path.basename(i.src), i]));
+const rolls = await albums('photolab');
+
+for (const f of ['film', 'programming', 'site']) {
+  const file = `content/${f}.txt`;
+  const { entries, warnings: found } = parseEntries(await readFile(path.join(ROOT, file), 'utf8'));
+  found.forEach((w) => warn(file, w.message, w.line));
+  for (const e of entries) {
+    if (e.image && !posters[e.image]) warn(file, `"${e.title}": content/images/${e.image} does not exist (capitals matter)`);
+  }
+}
+if (!parseInstagram(await readFile(path.join(ROOT, 'content/instagram.txt'), 'utf8')).user) {
+  warn('content/instagram.txt', 'No Instagram profile link in this file yet');
+}
+if (!existsSync(path.join(ROOT, 'content/resume.pdf'))) warn('content/resume.pdf', 'Missing');
+
+await writeFile(path.join(OUT, 'images.json'), `${JSON.stringify({ posters, rolls }, null, 1)}\n`);
+for (const n of await readdir(OUT)) {
+  if (n.endsWith('.webp') && !used.has(n)) await rm(path.join(OUT, n));
+}
+console.log(`${Object.keys(posters).length} project images, ${rolls.length} PhotoLab rolls (${rolls.reduce((n, r) => n + r.photos.length, 0)} photos), ${warnings} warning(s)`);

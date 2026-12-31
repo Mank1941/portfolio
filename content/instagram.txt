@@ -1,0 +1,10 @@
+# ============================================================
+#  INSTAGRAM - paste the link to your profile on its own line.
+#  Example:   https://www.instagram.com/yourname/
+#  The account must be public.
+#
+#  Optional: add links to single posts or reels under it and
+#  they are shown one by one below the profile.
+#  Example:   https://www.instagram.com/p/ABC123/
+# ============================================================
+
