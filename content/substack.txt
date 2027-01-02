@@ -1,0 +1,7 @@
+# ============================================================
+#  SUBSTACK - the link to your Substack on its own line.
+#  New articles appear on the site by themselves, within a day.
+#  To get them sooner: Actions tab > Build site data > Run workflow.
+# ============================================================
+
+https://batsight1.substack.com/archive

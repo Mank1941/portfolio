@@ -1,4 +1,4 @@
-// Scans photolab/ and content/images/, writes web-sized copies + generated/images.json,
+// Scans photolab/, DJ/ and content/images/, writes web-sized images + generated/*.json,
 // and checks the txt files for mistakes. Runs by itself on GitHub after each push
 // (.github/workflows/build.yml). By hand: npm install && npm run build
 import { createHash } from 'node:crypto';
@@ -7,7 +7,9 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { parseEntries, parseInstagram } from '../js/parse.js';
+import { parseEntries, parseInstagram, parseSubstack } from '../js/parse.js';
+import { parseFeed } from './feed.mjs';
+import { listMusic } from './music.mjs';
 
 const ROOT = process.env.SITE_ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'generated');
@@ -78,6 +80,18 @@ await mkdir(OUT, { recursive: true });
 const posters = Object.fromEntries((await images('content/images')).map((i) => [path.basename(i.src), i]));
 const rolls = await albums('photolab');
 
+const playlists = await listMusic(ROOT, {
+  warn,
+  saveCover: async (bytes) => {
+    const name = `${createHash('sha1').update(bytes).digest('hex').slice(0, 14)}-c.webp`;
+    const file = path.join(OUT, name);
+    if (!existsSync(file)) await sharp(bytes).rotate().resize(600, 600, { fit: 'cover' }).webp({ quality: 80 }).toFile(file);
+    used.add(name);
+    return `generated/${name}`;
+  },
+});
+await writeFile(path.join(OUT, 'music.json'), `${JSON.stringify(playlists, null, 1)}\n`);
+
 for (const f of ['film', 'programming', 'site']) {
   const file = `content/${f}.txt`;
   const { entries, warnings: found } = parseEntries(await readFile(path.join(ROOT, file), 'utf8'));
@@ -91,8 +105,26 @@ if (!parseInstagram(await readFile(path.join(ROOT, 'content/instagram.txt'), 'ut
 }
 if (!existsSync(path.join(ROOT, 'content/resume.pdf'))) warn('content/resume.pdf', 'Missing');
 
+// Articles: browsers may not read Substack's feed directly, so a copy is kept here.
+const substack = parseSubstack(await readFile(path.join(ROOT, 'content/substack.txt'), 'utf8').catch(() => ''));
+const articlesFile = path.join(OUT, 'articles.json');
+let articles = { url: substack, name: '', articles: [] };
+if (substack) {
+  try {
+    const res = await fetch(`${substack}/feed`, { signal: AbortSignal.timeout(20000), headers: { accept: 'application/rss+xml' } });
+    if (!res.ok) throw new Error(`it answered ${res.status}`);
+    articles = { url: substack, ...parseFeed(await res.text()) };
+  } catch (e) {
+    // Keep the last good copy, as long as it is from the same Substack.
+    const old = JSON.parse(await readFile(articlesFile, 'utf8').catch(() => '{}'));
+    if (old.url === substack) articles = old;
+    warn('content/substack.txt', `Could not read ${substack}/feed (${e.cause?.code ?? e.message}), keeping the previous articles`);
+  }
+}
+await writeFile(articlesFile, `${JSON.stringify(articles, null, 1)}\n`);
+
 await writeFile(path.join(OUT, 'images.json'), `${JSON.stringify({ posters, rolls }, null, 1)}\n`);
 for (const n of await readdir(OUT)) {
   if (n.endsWith('.webp') && !used.has(n)) await rm(path.join(OUT, n));
 }
-console.log(`${Object.keys(posters).length} project images, ${rolls.length} PhotoLab rolls (${rolls.reduce((n, r) => n + r.photos.length, 0)} photos), ${warnings} warning(s)`);
+console.log(`${Object.keys(posters).length} project images, ${rolls.length} PhotoLab rolls (${rolls.reduce((n, r) => n + r.photos.length, 0)} photos), ${playlists.reduce((n, l) => n + l.tracks.length, 0)} music tracks, ${articles.articles.length} articles, ${warnings} warning(s)`);
