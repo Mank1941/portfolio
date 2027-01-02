@@ -114,3 +114,9 @@ export function parseSubstack(source) {
   const host = line?.match(/^(?:https?:\/\/)?([a-z\d-]+(?:\.[a-z\d-]+)+)(?:[/?#]|$)/i)?.[1];
   return host ? `https://${host.toLowerCase()}` : null;
 }
+
+/** Playlist id out of music.txt (youtube.com or music.youtube.com link) */
+export function parsePlaylist(source) {
+  const line = source.split(/\r\n|\r|\n/).map((l) => l.trim()).find((l) => l && !l.startsWith('#'));
+  return line?.match(/(?:youtube\.com|youtu\.be)\/[^#\s]*[?&]list=([\w-]+)/i)?.[1] ?? null;
+}

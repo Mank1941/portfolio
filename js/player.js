@@ -1,4 +1,4 @@
-// Music window. The sound and the window contents live here, outside the window itself,
+// The DJ folder player ("Local" in the Music window). The sound and the window contents live here, outside the window itself,
 // so closing it, minimising it or flipping the tape does not stop the music.
 import { el } from './dom.js';
 
@@ -68,8 +68,8 @@ function previous() {
   if (audio.currentTime > 3 || now.index === 0) audio.currentTime = 0;
   else play(now.list, now.index - 1);
 }
-/** Called when a film starts, so the two do not talk over each other. */
-export const pauseMusic = () => audio.pause();
+export const pauseLocal = () => audio.pause();
+export const onLocalPlay = (fn) => audio.addEventListener('play', fn);
 
 function progress() {
   const total = length();

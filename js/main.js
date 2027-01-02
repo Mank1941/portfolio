@@ -1,6 +1,6 @@
 import * as apps from './apps.js';
 import { el, icon, slug } from './dom.js';
-import { parseEntries, parseInstagram, parseSubstack, splitItem } from './parse.js';
+import { parseEntries, parseInstagram, parsePlaylist, parseSubstack, splitItem } from './parse.js';
 import { closeAll, isOpen, isSmall, openWindow, setFocusHandler } from './windows.js';
 
 const $ = (s) => document.querySelector(s);
@@ -14,11 +14,13 @@ const entries = (name, source) => {
   return list.filter((e) => !e.hidden);
 };
 
-const [film, programming, site, insta, substack, images, feed, music] = await Promise.all([
+const [film, programming, site, insta, substack, images, feed, music, live, liveInfo] = await Promise.all([
   text('film'), text('programming'), text('site'), text('instagram'), text('substack'),
   apps.getFile('generated/images.json').then((r) => r.json()).catch(() => ({ posters: {}, rolls: [] })),
   apps.getFile('generated/articles.json').then((r) => r.json()).catch(() => ({ articles: [] })),
   apps.getFile('generated/music.json').then((r) => r.json()).catch(() => []),
+  text('music'),
+  apps.getFile('generated/live.json').then((r) => r.json()).catch(() => null),
 ]);
 const data = {
   film: entries('film', film),
@@ -29,6 +31,8 @@ const data = {
   images,
   feed,
   music,
+  liveId: parsePlaylist(live),
+  liveInfo,
 };
 apps.setData(data);
 
