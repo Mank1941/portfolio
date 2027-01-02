@@ -7,7 +7,8 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { parseEntries, parseInstagram } from '../js/parse.js';
+import { parseEntries, parseInstagram, parseSubstack } from '../js/parse.js';
+import { parseFeed } from './feed.mjs';
 
 const ROOT = process.env.SITE_ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'generated');
@@ -91,8 +92,26 @@ if (!parseInstagram(await readFile(path.join(ROOT, 'content/instagram.txt'), 'ut
 }
 if (!existsSync(path.join(ROOT, 'content/resume.pdf'))) warn('content/resume.pdf', 'Missing');
 
+// Articles: browsers may not read Substack's feed directly, so a copy is kept here.
+const substack = parseSubstack(await readFile(path.join(ROOT, 'content/substack.txt'), 'utf8').catch(() => ''));
+const articlesFile = path.join(OUT, 'articles.json');
+let articles = { url: substack, name: '', articles: [] };
+if (substack) {
+  try {
+    const res = await fetch(`${substack}/feed`, { signal: AbortSignal.timeout(20000), headers: { accept: 'application/rss+xml' } });
+    if (!res.ok) throw new Error(`it answered ${res.status}`);
+    articles = { url: substack, ...parseFeed(await res.text()) };
+  } catch (e) {
+    // Keep the last good copy, as long as it is from the same Substack.
+    const old = JSON.parse(await readFile(articlesFile, 'utf8').catch(() => '{}'));
+    if (old.url === substack) articles = old;
+    warn('content/substack.txt', `Could not read ${substack}/feed (${e.cause?.code ?? e.message}), keeping the previous articles`);
+  }
+}
+await writeFile(articlesFile, `${JSON.stringify(articles, null, 1)}\n`);
+
 await writeFile(path.join(OUT, 'images.json'), `${JSON.stringify({ posters, rolls }, null, 1)}\n`);
 for (const n of await readdir(OUT)) {
   if (n.endsWith('.webp') && !used.has(n)) await rm(path.join(OUT, n));
 }
-console.log(`${Object.keys(posters).length} project images, ${rolls.length} PhotoLab rolls (${rolls.reduce((n, r) => n + r.photos.length, 0)} photos), ${warnings} warning(s)`);
+console.log(`${Object.keys(posters).length} project images, ${rolls.length} PhotoLab rolls (${rolls.reduce((n, r) => n + r.photos.length, 0)} photos), ${articles.articles.length} articles, ${warnings} warning(s)`);

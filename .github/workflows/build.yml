@@ -1,9 +1,12 @@
 # After a push to main: make web-sized images, list the PhotoLab folders, check the txt files.
+# Once a day: pick up new Substack articles.
 name: Build site data
 on:
   push:
     branches: [main]
     paths: ['content/**', 'photolab/**', 'tools/**', 'js/parse.js', 'package*.json', '.github/workflows/build.yml']
+  schedule:
+    - cron: '23 20 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,7 +36,7 @@ jobs:
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update generated images"
+          git commit -m "Update generated files"
           git pull --rebase origin main
           git push
           # Pushes made by a workflow do not republish Pages, so ask for it.

@@ -107,3 +107,10 @@ export function parseInstagram(source) {
   }
   return { user, posts };
 }
+
+/** Home address of the publication in substack.txt (custom domains work too) */
+export function parseSubstack(source) {
+  const line = source.split(/\r\n|\r|\n/).map((l) => l.trim()).find((l) => l && !l.startsWith('#'));
+  const host = line?.match(/^(?:https?:\/\/)?([a-z\d-]+(?:\.[a-z\d-]+)+)(?:[/?#]|$)/i)?.[1];
+  return host ? `https://${host.toLowerCase()}` : null;
+}

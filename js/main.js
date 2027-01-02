@@ -1,6 +1,6 @@
 import * as apps from './apps.js';
 import { el, icon, slug } from './dom.js';
-import { parseEntries, parseInstagram, splitItem } from './parse.js';
+import { parseEntries, parseInstagram, parseSubstack, splitItem } from './parse.js';
 import { closeAll, isOpen, isSmall, openWindow, setFocusHandler } from './windows.js';
 
 const $ = (s) => document.querySelector(s);
@@ -14,16 +14,19 @@ const entries = (name, source) => {
   return list.filter((e) => !e.hidden);
 };
 
-const [film, programming, site, insta, images] = await Promise.all([
-  text('film'), text('programming'), text('site'), text('instagram'),
+const [film, programming, site, insta, substack, images, feed] = await Promise.all([
+  text('film'), text('programming'), text('site'), text('instagram'), text('substack'),
   apps.getFile('generated/images.json').then((r) => r.json()).catch(() => ({ posters: {}, rolls: [] })),
+  apps.getFile('generated/articles.json').then((r) => r.json()).catch(() => ({ articles: [] })),
 ]);
 const data = {
   film: entries('film', film),
   programming: entries('programming', programming),
   site: Object.fromEntries(entries('site', site).map((s) => [s.title, s])),
   instagram: parseInstagram(insta),
+  substack: parseSubstack(substack),
   images,
+  feed,
 };
 apps.setData(data);
 
@@ -33,6 +36,7 @@ const APPS = {
   film: { side: 'a', icon: 'tape', title: 'Films', body: () => apps.shelf(data.film, 'film'), at: { x: 340, y: 92, w: wide ? Math.min(760, innerWidth - 740) : 700, h: 720 } },
   photolab: { side: 'a', icon: 'photo', title: 'PhotoLab', body: apps.photolab, at: { w: 860, h: 680 } },
   instagram: { side: 'a', icon: 'insta', title: 'Instagram', body: apps.instagram, at: { w: 480, h: 680 } },
+  articles: { side: 'a', icon: 'article', title: 'Articles', body: apps.articles, at: { w: 720, h: 680 } },
   about: { side: 'a', icon: 'about', title: 'About', body: apps.about, at: { x: -20, y: 150, w: 350, h: 560 } },
   programming: { side: 'b', icon: 'code', title: 'Programs', body: () => apps.shelf(data.programming, 'programming'), at: { x: 340, y: 92, w: wide ? Math.min(760, innerWidth - 740) : 700, h: 720 } },
   'about-programming': { side: 'b', icon: 'about', title: 'About', body: apps.programmingAbout, at: { x: -20, y: 150, w: 350, h: 560 } },

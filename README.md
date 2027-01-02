@@ -12,6 +12,7 @@ Edit a file, save, push to `main` (or edit it straight on github.com). No HTML n
 | Programming projects | `content/programming.txt` |
 | Bio, contact, skills, recent work, education | `content/site.txt` |
 | Instagram feed | paste your profile link in `content/instagram.txt` |
+| Substack articles | the link in `content/substack.txt`. New articles are picked up once a day |
 | Resume | replace `content/resume.pdf` (same name) |
 | Project stills | drop into `content/images/`, then use the file name after `image:` |
 | PhotoLab photos | drop into a folder in `photolab/`. Each folder is one roll |

@@ -86,7 +86,8 @@ export function contact() {
       row('Phone', me.phone && link(me.phone, `tel:${me.phone.replace(/[^+\d]/g, '')}`, 'a')),
       row('Based in', me.location)),
     el('p.buttons', {}, me.links.map((l) => link(l.label, l.url)),
-      data.instagram.user && link('Instagram', `https://www.instagram.com/${data.instagram.user}/`)));
+      data.instagram.user && link('Instagram', `https://www.instagram.com/${data.instagram.user}/`),
+      data.substack && link('Substack', data.substack)));
 }
 
 const empty = (title, text) => el('div.empty', {}, el('strong', {}, title), el('p', {}, text));
@@ -96,9 +97,23 @@ export function instagram() {
   if (!user && !posts.length) return empty('NO SIGNAL', 'No Instagram account is linked yet.');
   const frame = (src, title, cls) => el(cls, { src, title, loading: 'lazy', scrolling: 'no', allowtransparency: 'true' });
   return el('div.insta', {},
-    user && el('div.insta-head', {}, el('strong', {}, `@${user}`), link('Open Instagram', `https://www.instagram.com/${user}/`)),
+    user && el('div.feed-head', {}, el('strong', {}, `@${user}`), link('Open Instagram', `https://www.instagram.com/${user}/`)),
     user && frame(`https://www.instagram.com/${user}/embed/`, `Instagram feed of ${user}`, 'iframe.insta-profile'),
     posts.map((u) => frame(`${u}embed/`, 'Instagram post', 'iframe.insta-post')));
+}
+
+export function articles() {
+  const { substack, feed } = data;
+  if (!substack) return empty('NO SIGNAL', 'No Substack is linked yet.');
+  const list = feed.url === substack ? feed.articles : [];
+  const date = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+  return el('div', {},
+    el('div.feed-head', {}, el('strong', {}, (list.length && feed.name) || 'Substack'), link('All articles', `${substack}/archive`)),
+    list.length
+      ? el('ul.articles', {}, list.map((a) => el('li', {}, el('a.article', { href: a.url, target: '_blank', rel: 'noopener' },
+        a.image && picture(a.image, '', { loading: 'lazy' }),
+        el('span', {}, a.date && el('small', {}, date(a.date)), el('strong', {}, a.title), a.summary && el('span', {}, a.summary))))))
+      : el('p', {}, 'Read the articles on Substack.'));
 }
 
 export function photolab() {
