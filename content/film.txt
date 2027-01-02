@@ -20,6 +20,31 @@
 #    hidden:    yes                <- keep it here but off the site
 # ============================================================
 
+=== Motivation 
+type: Testimonial
+date: October 2026
+watch: https://youtu.be/R3Bs-_3zXEg
+
+=== Apartments
+type: Short
+date: Jun 2026
+watch: https://youtu.be/71axqo3Eu1U
+
+=== Montage
+type: Short Doc
+date: Dec 2026
+watch: https://youtu.be/O2FzS2kA3Xs
+
+=== It Was Just An Accident: The Theatre of Cinema
+type: Video
+date: April 2026
+watch: https://youtu.be/z1yPiqeDNUE
+
+=== 2025 in films
+type: Video
+date: Jan 2026
+watch: https://youtu.be/BYvJZHnwErU?si=IOyIlEVZDd1hYtZO
+
 === Miscommunication
 type: Short Documentary
 date: Nov 2025
