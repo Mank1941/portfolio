@@ -13,6 +13,7 @@ Edit a file, save, push to `main` (or edit it straight on github.com). No HTML n
 | Bio, contact, skills, recent work, education | `content/site.txt` |
 | Instagram feed | paste your profile link in `content/instagram.txt` |
 | Music | drop MP3s into `DJ/`. Each folder is its own playlist (see `DJ/README.txt`) |
+| Live music | the YouTube playlist link in `content/music.txt` |
 | Substack articles | the link in `content/substack.txt`. New articles are picked up once a day |
 | Resume | replace `content/resume.pdf` (same name) |
 | Project stills | drop into `content/images/`, then use the file name after `image:` |

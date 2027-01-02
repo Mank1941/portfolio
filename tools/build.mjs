@@ -7,7 +7,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { parseEntries, parseInstagram, parseSubstack } from '../js/parse.js';
+import { parseEntries, parseInstagram, parsePlaylist, parseSubstack } from '../js/parse.js';
 import { parseFeed } from './feed.mjs';
 import { listMusic } from './music.mjs';
 
@@ -121,6 +121,27 @@ if (substack) {
     warn('content/substack.txt', `Could not read ${substack}/feed (${e.cause?.code ?? e.message}), keeping the previous articles`);
   }
 }
+// Name and cover of the live playlist. This also catches private or mistyped links.
+const liveId = parsePlaylist(await readFile(path.join(ROOT, 'content/music.txt'), 'utf8').catch(() => ''));
+const liveFile = path.join(OUT, 'live.json');
+let live = { id: liveId };
+if (liveId) {
+  try {
+    const page = encodeURIComponent(`https://www.youtube.com/playlist?list=${liveId}`);
+    const res = await fetch(`https://www.youtube.com/oembed?format=json&url=${page}`, { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error(`YouTube answered ${res.status}. Is the link complete, and the playlist Public or Unlisted?`);
+    const { title, thumbnail_url: image } = await res.json();
+    live = { id: liveId, title, image };
+  } catch (e) {
+    const old = JSON.parse(await readFile(liveFile, 'utf8').catch(() => '{}'));
+    if (old.id === liveId) live = old;
+    warn('content/music.txt', `Could not check the playlist: ${e.cause?.code ?? e.message}`);
+  }
+} else {
+  warn('content/music.txt', 'No YouTube playlist link in this file, so the Live switch is hidden');
+}
+await writeFile(liveFile, `${JSON.stringify(live, null, 1)}\n`);
+
 await writeFile(articlesFile, `${JSON.stringify(articles, null, 1)}\n`);
 
 await writeFile(path.join(OUT, 'images.json'), `${JSON.stringify({ posters, rolls }, null, 1)}\n`);

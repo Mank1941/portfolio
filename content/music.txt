@@ -1,0 +1,9 @@
+# ============================================================
+#  LIVE MUSIC - the YouTube playlist behind the "Live" switch
+#  in the Music window. Paste a new link here to change it.
+#  The playlist must be Public or Unlisted on YouTube.
+#
+#  ("Local" plays the files in the DJ folder.)
+# ============================================================
+
+https://youtube.com/playlist?list=PLAFH7A2Q2UPQ&si=Bq5nM30nmG6ro9rg

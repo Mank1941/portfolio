@@ -1,7 +1,7 @@
 // What goes inside each window.
 import { el, link, slug } from './dom.js';
 import { splitItem, youtubeId } from './parse.js';
-import { pauseMusic, player } from './player.js';
+import { music as musicWindow, pauseMusic } from './music.js';
 
 let data;
 export const setData = (d) => { data = d; };
@@ -103,7 +103,12 @@ export function instagram() {
     posts.map((u) => frame(`${u}embed/`, 'Instagram post', 'iframe.insta-post')));
 }
 
-export const music = () => player(data.music) ?? empty('NO TAPE IN DECK', 'No music here yet. Check back soon.');
+export const music = () => musicWindow({
+  playlists: data.music,
+  liveId: data.liveId,
+  liveInfo: data.liveInfo,
+  emptyNote: empty('NO TAPE IN DECK', 'No music here yet. Check back soon.'),
+});
 
 export function articles() {
   const { substack, feed } = data;
