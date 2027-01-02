@@ -1,4 +1,4 @@
-// Scans photolab/ and content/images/, writes web-sized copies + generated/images.json,
+// Scans photolab/, DJ/ and content/images/, writes web-sized images + generated/*.json,
 // and checks the txt files for mistakes. Runs by itself on GitHub after each push
 // (.github/workflows/build.yml). By hand: npm install && npm run build
 import { createHash } from 'node:crypto';
@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { parseEntries, parseInstagram, parseSubstack } from '../js/parse.js';
 import { parseFeed } from './feed.mjs';
+import { listMusic } from './music.mjs';
 
 const ROOT = process.env.SITE_ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'generated');
@@ -79,6 +80,18 @@ await mkdir(OUT, { recursive: true });
 const posters = Object.fromEntries((await images('content/images')).map((i) => [path.basename(i.src), i]));
 const rolls = await albums('photolab');
 
+const playlists = await listMusic(ROOT, {
+  warn,
+  saveCover: async (bytes) => {
+    const name = `${createHash('sha1').update(bytes).digest('hex').slice(0, 14)}-c.webp`;
+    const file = path.join(OUT, name);
+    if (!existsSync(file)) await sharp(bytes).rotate().resize(600, 600, { fit: 'cover' }).webp({ quality: 80 }).toFile(file);
+    used.add(name);
+    return `generated/${name}`;
+  },
+});
+await writeFile(path.join(OUT, 'music.json'), `${JSON.stringify(playlists, null, 1)}\n`);
+
 for (const f of ['film', 'programming', 'site']) {
   const file = `content/${f}.txt`;
   const { entries, warnings: found } = parseEntries(await readFile(path.join(ROOT, file), 'utf8'));
@@ -114,4 +127,4 @@ await writeFile(path.join(OUT, 'images.json'), `${JSON.stringify({ posters, roll
 for (const n of await readdir(OUT)) {
   if (n.endsWith('.webp') && !used.has(n)) await rm(path.join(OUT, n));
 }
-console.log(`${Object.keys(posters).length} project images, ${rolls.length} PhotoLab rolls (${rolls.reduce((n, r) => n + r.photos.length, 0)} photos), ${articles.articles.length} articles, ${warnings} warning(s)`);
+console.log(`${Object.keys(posters).length} project images, ${rolls.length} PhotoLab rolls (${rolls.reduce((n, r) => n + r.photos.length, 0)} photos), ${playlists.reduce((n, l) => n + l.tracks.length, 0)} music tracks, ${articles.articles.length} articles, ${warnings} warning(s)`);

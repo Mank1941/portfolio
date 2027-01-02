@@ -14,10 +14,11 @@ const entries = (name, source) => {
   return list.filter((e) => !e.hidden);
 };
 
-const [film, programming, site, insta, substack, images, feed] = await Promise.all([
+const [film, programming, site, insta, substack, images, feed, music] = await Promise.all([
   text('film'), text('programming'), text('site'), text('instagram'), text('substack'),
   apps.getFile('generated/images.json').then((r) => r.json()).catch(() => ({ posters: {}, rolls: [] })),
   apps.getFile('generated/articles.json').then((r) => r.json()).catch(() => ({ articles: [] })),
+  apps.getFile('generated/music.json').then((r) => r.json()).catch(() => []),
 ]);
 const data = {
   film: entries('film', film),
@@ -27,6 +28,7 @@ const data = {
   substack: parseSubstack(substack),
   images,
   feed,
+  music,
 };
 apps.setData(data);
 
@@ -40,6 +42,7 @@ const APPS = {
   about: { side: 'a', icon: 'about', title: 'About', body: apps.about, at: { x: -20, y: 150, w: 350, h: 560 } },
   programming: { side: 'b', icon: 'code', title: 'Programs', body: () => apps.shelf(data.programming, 'programming'), at: { x: 340, y: 92, w: wide ? Math.min(760, innerWidth - 740) : 700, h: 720 } },
   'about-programming': { side: 'b', icon: 'about', title: 'About', body: apps.programmingAbout, at: { x: -20, y: 150, w: 350, h: 560 } },
+  music: { icon: 'music', title: 'Music', body: apps.music, at: { w: 640, h: 680 } },
   resume: { icon: 'page', title: 'Resume', body: apps.resume, at: { w: 760, h: 720 } },
   contact: { icon: 'mail', title: 'Contact', body: apps.contact, at: { w: 460, h: 330 } },
 };

@@ -1,6 +1,7 @@
 // What goes inside each window.
 import { el, link, slug } from './dom.js';
 import { splitItem, youtubeId } from './parse.js';
+import { pauseMusic, player } from './player.js';
 
 let data;
 export const setData = (d) => { data = d; };
@@ -40,11 +41,11 @@ function screen(p) {
   const start = p.watch.match(/[?&](?:t|start)=(\d+)s?(?:&|$)/)?.[1];
   box.append(el('button.play', {
     'aria-label': `Play ${p.title}`,
-    onclick: () => box.replaceChildren(el('iframe', {
+    onclick: () => { pauseMusic(); box.replaceChildren(el('iframe', {
       src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${start ? `&start=${start}` : ''}`,
       title: p.title, allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture',
       referrerpolicy: 'strict-origin-when-cross-origin',
-    })),
+    })); },
   }, art && picture(art, ''), el('span', {}, el('i'), 'PLAY')));
   return box;
 }
@@ -101,6 +102,8 @@ export function instagram() {
     user && frame(`https://www.instagram.com/${user}/embed/`, `Instagram feed of ${user}`, 'iframe.insta-profile'),
     posts.map((u) => frame(`${u}embed/`, 'Instagram post', 'iframe.insta-post')));
 }
+
+export const music = () => player(data.music) ?? empty('NO TAPE IN DECK', 'No music here yet. Check back soon.');
 
 export function articles() {
   const { substack, feed } = data;

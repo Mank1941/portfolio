@@ -1,10 +1,10 @@
-# After a push to main: make web-sized images, list the PhotoLab folders, check the txt files.
+# After a push to main: make web-sized images, list the PhotoLab and DJ folders, check the txt files.
 # Once a day: pick up new Substack articles.
 name: Build site data
 on:
   push:
     branches: [main]
-    paths: ['content/**', 'photolab/**', 'tools/**', 'js/parse.js', 'package*.json', '.github/workflows/build.yml']
+    paths: ['content/**', 'photolab/**', 'DJ/**', 'dj/**', 'tools/**', 'js/parse.js', 'package*.json', '.github/workflows/build.yml']
   schedule:
     - cron: '23 20 * * *'
   workflow_dispatch:
