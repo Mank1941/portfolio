@@ -12,6 +12,7 @@ Edit a file, save, push to `main` (or edit it straight on github.com). No HTML n
 | Programming projects | `content/programming.txt` |
 | Bio, contact, skills, recent work, education | `content/site.txt` |
 | Instagram feed | paste your profile link in `content/instagram.txt` |
+| Letterboxd | the profile and list links in `content/letterboxd.txt`. Updated once a day |
 | Music | drop MP3s into `DJ/`. Each folder is its own playlist (see `DJ/README.txt`) |
 | Live music | the YouTube playlist link in `content/music.txt` |
 | Substack articles | the link in `content/substack.txt`. New articles are picked up once a day |

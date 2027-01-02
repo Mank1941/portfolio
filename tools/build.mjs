@@ -7,8 +7,9 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { parseEntries, parseInstagram, parsePlaylist, parseSubstack } from '../js/parse.js';
+import { parseEntries, parseInstagram, parseLetterboxd, parsePlaylist, parseSubstack } from '../js/parse.js';
 import { parseFeed } from './feed.mjs';
+import { readLetterboxd } from './letterboxd.mjs';
 import { listMusic } from './music.mjs';
 
 const ROOT = process.env.SITE_ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -141,6 +142,14 @@ if (liveId) {
   warn('content/music.txt', 'No YouTube playlist link in this file, so the Live switch is hidden');
 }
 await writeFile(liveFile, `${JSON.stringify(live, null, 1)}\n`);
+
+const letterboxd = parseLetterboxd(await readFile(path.join(ROOT, 'content/letterboxd.txt'), 'utf8').catch(() => ''));
+if (letterboxd.user) {
+  const file = path.join(OUT, 'letterboxd.json');
+  const old = JSON.parse(await readFile(file, 'utf8').catch(() => 'null'));
+  const now = await readLetterboxd(letterboxd, old, (message) => warn('content/letterboxd.txt', message));
+  await writeFile(file, `${JSON.stringify(now, null, 1)}\n`);
+}
 
 await writeFile(articlesFile, `${JSON.stringify(articles, null, 1)}\n`);
 

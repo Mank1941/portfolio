@@ -1,0 +1,10 @@
+# ============================================================
+#  LETTERBOXD - your profile link, then any lists to show.
+#  Each list gets its own tab. Add, remove or swap links here.
+#
+#  The Activity tab shows what you log on your public profile
+#  (watches, ratings, reviews). Updated once a day.
+# ============================================================
+
+https://letterboxd.com/batsight1/
+https://letterboxd.com/batsight1/list/2026-in-films/
