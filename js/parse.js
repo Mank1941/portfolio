@@ -120,3 +120,18 @@ export function parsePlaylist(source) {
   const line = source.split(/\r\n|\r|\n/).map((l) => l.trim()).find((l) => l && !l.startsWith('#'));
   return line?.match(/(?:youtube\.com|youtu\.be)\/[^#\s]*[?&]list=([\w-]+)/i)?.[1] ?? null;
 }
+
+/** Profile and lists out of letterboxd.txt */
+export function parseLetterboxd(source) {
+  let user = null;
+  const lists = [];
+  for (const raw of source.split(/\r\n|\r|\n/)) {
+    const line = raw.trim();
+    if (line.startsWith('#')) continue;
+    const m = line.match(/^(?:https?:\/\/)?(?:www\.)?letterboxd\.com\/([\w-]+)(?:\/list\/([\w-]+))?/i);
+    if (!m || m[1].toLowerCase() === 'activity') continue;
+    if (m[2]) lists.push(`https://letterboxd.com/${m[1]}/list/${m[2]}/`);
+    user ??= m[1];
+  }
+  return { user, lists };
+}

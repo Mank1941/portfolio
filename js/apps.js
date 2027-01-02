@@ -88,7 +88,8 @@ export function contact() {
       row('Based in', me.location)),
     el('p.buttons', {}, me.links.map((l) => link(l.label, l.url)),
       data.instagram.user && link('Instagram', `https://www.instagram.com/${data.instagram.user}/`),
-      data.substack && link('Substack', data.substack)));
+      data.substack && link('Substack', data.substack),
+      data.letterboxd.user && link('Letterboxd', `https://letterboxd.com/${data.letterboxd.user}/`)));
 }
 
 const empty = (title, text) => el('div.empty', {}, el('strong', {}, title), el('p', {}, text));
@@ -110,17 +111,56 @@ export const music = () => musicWindow({
   emptyNote: empty('NO TAPE IN DECK', 'No music here yet. Check back soon.'),
 });
 
+export function letterboxd() {
+  const { user, lists, saved } = data.letterboxd;
+  if (!user) return empty('NO SIGNAL', 'No Letterboxd profile is linked yet.');
+  const home = `https://letterboxd.com/${user}/`;
+  const activity = saved?.user === user ? saved.activity : [];
+  const film = (f) => `${f.title}${f.year ? ` (${f.year})` : ''}`;
+  const stars = (n) => '\u2605'.repeat(Math.floor(n)) + (n % 1 ? '\u00bd' : '');
+  const art = (f) => el('span.poster', {}, el('b', {}, f.title), f.image && picture(f.image, '', { loading: 'lazy' }));
+
+  const diary = activity.length
+    ? el('ul.diary', {}, activity.map((f) => el('li', {}, el('a', { href: f.url, target: '_blank', rel: 'noopener' },
+      art(f),
+      el('span', {},
+        f.date && el('small', {}, `${f.rewatch ? 'Rewatched' : 'Watched'} ${longDate(f.date)}`),
+        el('strong', {}, film(f)),
+        (f.rating || f.liked) && el('span.stars', { 'aria-label': [f.rating && `${f.rating} out of 5 stars`, f.liked && 'liked'].filter(Boolean).join(', '), role: 'img' },
+          f.rating && stars(f.rating), f.liked && el('i', {}, '\u2665')),
+        f.review && el('span.review', {}, f.review),
+        f.spoilers && el('span.review', {}, 'Review contains spoilers. Open it on Letterboxd.'))))))
+    : el('p', {}, 'The latest activity is on Letterboxd.');
+  const panes = [['Activity', diary], ...lists.map((url) => {
+    const list = saved?.lists?.find((l) => l.url === url);
+    const name = list?.title ?? url.split('/').at(-2).replace(/-/g, ' ');
+    return [name, el('div', {},
+      el('p.list-head', {}, el('span', {}, list ? `${list.films.length < list.total ? `First ${list.films.length} of ` : ''}${list.total} ${list.total === 1 ? 'film' : 'films'}` : ''), link('Open list', url)),
+      list && el('ol.posters', {}, list.films.map((f) => el('li', {}, el('a', { href: f.url, target: '_blank', rel: 'noopener', title: film(f), 'aria-label': `${film(f)}${f.rating ? `, rated ${f.rating} out of 5` : ''}` }, art(f), f.rating && el('span.stars', {}, stars(f.rating)))))))];
+  })];
+  const show = (n) => {
+    panes.forEach(([, pane], i) => { pane.hidden = i !== n; });
+    tabs.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+  };
+  const tabs = el('div.tabs', { role: 'group', 'aria-label': 'Letterboxd' }, panes.map(([name], i) => el('button.tab', { onclick: () => show(i) }, name)));
+  show(0);
+  return el('div', {},
+    el('div.feed-head', {}, el('strong', {}, `@${user}`), link('Go to my profile', home)),
+    tabs, panes.map(([, pane]) => pane));
+}
+
+const longDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+
 export function articles() {
   const { substack, feed } = data;
   if (!substack) return empty('NO SIGNAL', 'No Substack is linked yet.');
   const list = feed.url === substack ? feed.articles : [];
-  const date = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' });
   return el('div', {},
     el('div.feed-head', {}, el('strong', {}, (list.length && feed.name) || 'Substack'), link('All articles', `${substack}/archive`)),
     list.length
       ? el('ul.articles', {}, list.map((a) => el('li', {}, el('a.article', { href: a.url, target: '_blank', rel: 'noopener' },
         a.image && picture(a.image, '', { loading: 'lazy' }),
-        el('span', {}, a.date && el('small', {}, date(a.date)), el('strong', {}, a.title), a.summary && el('span', {}, a.summary))))))
+        el('span', {}, a.date && el('small', {}, longDate(a.date)), el('strong', {}, a.title), a.summary && el('span', {}, a.summary))))))
       : el('p', {}, 'Read the articles on Substack.'));
 }
 

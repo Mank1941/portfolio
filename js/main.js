@@ -1,6 +1,6 @@
 import * as apps from './apps.js';
 import { el, icon, slug } from './dom.js';
-import { parseEntries, parseInstagram, parsePlaylist, parseSubstack, splitItem } from './parse.js';
+import { parseEntries, parseInstagram, parseLetterboxd, parsePlaylist, parseSubstack, splitItem } from './parse.js';
 import { closeAll, isOpen, isSmall, openWindow, setFocusHandler } from './windows.js';
 
 const $ = (s) => document.querySelector(s);
@@ -14,13 +14,15 @@ const entries = (name, source) => {
   return list.filter((e) => !e.hidden);
 };
 
-const [film, programming, site, insta, substack, images, feed, music, live, liveInfo] = await Promise.all([
+const [film, programming, site, insta, substack, images, feed, music, live, liveInfo, letterboxd, films] = await Promise.all([
   text('film'), text('programming'), text('site'), text('instagram'), text('substack'),
   apps.getFile('generated/images.json').then((r) => r.json()).catch(() => ({ posters: {}, rolls: [] })),
   apps.getFile('generated/articles.json').then((r) => r.json()).catch(() => ({ articles: [] })),
   apps.getFile('generated/music.json').then((r) => r.json()).catch(() => []),
   text('music'),
   apps.getFile('generated/live.json').then((r) => r.json()).catch(() => null),
+  text('letterboxd'),
+  apps.getFile('generated/letterboxd.json').then((r) => r.json()).catch(() => null),
 ]);
 const data = {
   film: entries('film', film),
@@ -33,6 +35,7 @@ const data = {
   music,
   liveId: parsePlaylist(live),
   liveInfo,
+  letterboxd: { ...parseLetterboxd(letterboxd), saved: films },
 };
 apps.setData(data);
 
@@ -43,6 +46,7 @@ const APPS = {
   photolab: { side: 'a', icon: 'photo', title: 'PhotoLab', body: apps.photolab, at: { w: 860, h: 680 } },
   instagram: { side: 'a', icon: 'insta', title: 'Instagram', body: apps.instagram, at: { w: 480, h: 680 } },
   articles: { side: 'a', icon: 'article', title: 'Articles', body: apps.articles, at: { w: 720, h: 680 } },
+  letterboxd: { side: 'a', icon: 'dots', title: 'Letterboxd', body: apps.letterboxd, at: { w: 720, h: 690 } },
   about: { side: 'a', icon: 'about', title: 'About', body: apps.about, at: { x: -20, y: 150, w: 350, h: 560 } },
   programming: { side: 'b', icon: 'code', title: 'Programs', body: () => apps.shelf(data.programming, 'programming'), at: { x: 340, y: 92, w: wide ? Math.min(760, innerWidth - 740) : 700, h: 720 } },
   'about-programming': { side: 'b', icon: 'about', title: 'About', body: apps.programmingAbout, at: { x: -20, y: 150, w: 350, h: 560 } },

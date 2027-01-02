@@ -1,5 +1,5 @@
 # After a push to main: make web-sized images, list the PhotoLab and DJ folders, check the txt files.
-# Once a day: pick up new Substack articles.
+# Once a day: pick up new Substack articles and Letterboxd activity.
 name: Build site data
 on:
   push:
