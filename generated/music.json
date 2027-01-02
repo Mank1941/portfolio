@@ -1,1 +1,60 @@
-[]
+[
+ {
+  "name": "01",
+  "tracks": [
+   {
+    "src": "DJ/01/I'm So Sorry - Carroll Thompson.mp3",
+    "title": "I'm So Sorry",
+    "artist": "Carroll Thompson",
+    "album": "50 Reggae Love Songs, Vol. 2",
+    "seconds": 263,
+    "cover": "generated/4505dea42d5cb9-c.webp"
+   },
+   {
+    "src": "DJ/01/Pimper's Paradise - Bob Marley & The Wailers.mp3",
+    "title": "Pimper's Paradise",
+    "artist": "Bob Marley & The Wailers",
+    "album": "Uprising",
+    "seconds": 208,
+    "cover": "generated/38961f13622bed-c.webp"
+   },
+   {
+    "src": "DJ/01/Skylarking - Horace Andy.mp3",
+    "title": "Skylarking",
+    "artist": "Horace Andy",
+    "album": "A Serious Thing",
+    "seconds": 182,
+    "cover": "generated/7d869af0d513e4-c.webp"
+   },
+   {
+    "src": "DJ/01/Vision - Mo'Kalamity.mp3",
+    "title": "Vision",
+    "artist": "Mo'Kalamity",
+    "album": "Warriors of light",
+    "seconds": 186,
+    "cover": "generated/f803bc09468e7d-c.webp"
+   },
+   {
+    "src": "DJ/01/Why - The Viceroys.mp3",
+    "title": "Why",
+    "artist": "The Viceroys",
+    "album": "Iroko Showcase, Vol. 2: Memories",
+    "seconds": 147,
+    "cover": "generated/6704ec58c5c807-c.webp"
+   }
+  ]
+ },
+ {
+  "name": "Pursuit of Truth",
+  "tracks": [
+   {
+    "src": "DJ/Pursuit of Truth/Millington - Heaven Is In Your Mind (USA 1977).mp3",
+    "title": "Millington - Heaven Is In Your Mind (USA 1977)",
+    "artist": "MoogMelodiya",
+    "album": "",
+    "seconds": 345,
+    "cover": null
+   }
+  ]
+ }
+]
