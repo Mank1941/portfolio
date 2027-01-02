@@ -31,6 +31,13 @@ synopsis: What is miscommunication and how does one tackle it.
 roles:
 - Creator
 
+=== Outside
+type: Short Doc
+date: Nov 2025
+studio: BoredFilms
+image: OUT.png
+watch: https://youtu.be/yeZhMg4fW_E
+
 === The Art of Noticing
 type: Short Film
 date: October 2025
@@ -63,17 +70,6 @@ roles:
 - Producer
 - Cinematographer
 - Editor
-
-=== The Fitting Of Black Hair In Spaces
-type: Documentary
-date: December 2024 - April 2025
-studio: BoredFilms Production
-image: FBH.png
-watch: https://www.youtube.com/watch?v=53BJBuHwd14
-synopsis:
-A documentary exploring identity and representation through personal stories about Black hair in various social spaces. Created and produced from pre-production to post-production.
-roles:
-- Creator and Producer
 
 === Sincerely Yours
 type: Short Film
